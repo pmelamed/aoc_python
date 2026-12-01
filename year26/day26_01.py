@@ -1,5 +1,6 @@
 from collections import Counter
 from functools import reduce
+from operator import mul
 
 from helper import exec_task, print_ex, read_file
 
@@ -13,12 +14,12 @@ class Data:
 
 def task1( data: Data ) -> int:
     counter = Counter( data.labels )
-    return reduce( lambda ttl, elem: ttl * elem, [ cnt[ 0 ] for cnt in counter.most_common( 3 ) ], 1 )
+    return reduce( mul, [ cnt[ 0 ] for cnt in counter.most_common( 3 ) ], 1 )
 
 
 def task2( data: Data ) -> int:
     counter = Counter( data.labels )
-    return reduce( lambda ttl, elem: ttl * elem, [ cnt[ 0 ] for cnt in counter.most_common()[ -3: ] ], 1 )
+    return reduce( mul, [ cnt[ 0 ] for cnt in counter.most_common()[ -3: ] ], 1 )
 
 
 def main():
