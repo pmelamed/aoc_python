@@ -1,4 +1,5 @@
 from collections import Counter
+from collections.abc import Iterable
 
 from helper import exec_task, print_ex, read_file
 
@@ -22,25 +23,21 @@ class Data:
 
 
 def task1( data: Data ) -> int:
-    pos = POINT_IDX[ 'r' ]
-    way = 0
-    for next_pos in data.points:
-        step_distance = next_pos - pos
-        way = way + step_distance
-        if step_distance <= 0:
-            way = way + 6
-        pos = next_pos
-    return way
+    return programmed_way_length( data.points )
 
 
 def task2( data: Data ) -> int:
     counter: Counter = Counter( data.points )
-    way = sum( 6 * (cnt - 1) for _, cnt in counter.items() )
-    existing_items = ([ pt for pt, _ in counter.items() ])
-    existing_items.sort( key = None, reverse = True )
-    pos = 6
-    for next_pos in existing_items:
-        way += 6 + next_pos - pos
+    return sum( 6 * (cnt - 1) for cnt in counter.values() ) + \
+        programmed_way_length( sorted( (pt for pt in counter.keys()), reverse = True ) )
+
+
+def programmed_way_length( program: Iterable[ int ] ) -> int:
+    pos = POINT_IDX[ 'r' ]
+    way = 0
+    for next_pos in program:
+        step_distance = next_pos - pos
+        way += step_distance + (6 if step_distance <= 0 else 0)
         pos = next_pos
     return way
 
