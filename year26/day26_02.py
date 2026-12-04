@@ -4,14 +4,8 @@ from collections.abc import Iterable
 from helper import exec_task, print_ex, read_file
 
 
-POINT_IDX = {
-    'r': 6,
-    'o': 1,
-    'y': 2,
-    'g': 3,
-    'b': 4,
-    'v': 5
-}
+COLORS = 'oygbvr'
+POINT_IDX = dict( [ (COLORS[ idx ], idx) for idx in range( len( COLORS ) ) ] )
 
 
 class Data:

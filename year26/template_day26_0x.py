@@ -15,9 +15,9 @@ def task2( data: Data ) -> int:
 
 
 def main():
-    exec_task( Data, task1, read_file( '../data/samples/year26/day26_01.sample' ), None )
+    # exec_task( Data, task1, read_file( '../data/samples/year26/day26_01.sample' ), None )
     exec_task( Data, task1, read_file( '../data/input/year26/day26_01.in' ), None )
-    exec_task( Data, task2, read_file( '../data/samples/year26/day26_01.sample' ), None )
+    # exec_task( Data, task2, read_file( '../data/samples/year26/day26_01.sample' ), None )
     exec_task( Data, task2, read_file( '../data/input/year26/day26_01.in' ), None )
 
 

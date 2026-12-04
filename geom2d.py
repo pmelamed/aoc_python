@@ -4,6 +4,8 @@ from typing import Callable, Iterable, Literal, Optional
 
 from sympy.core.function import BadArgumentsError
 
+import helper
+
 
 @functools.total_ordering
 class Coord2D:
@@ -285,6 +287,11 @@ class Field2D[DataT]:
                 cells.append([cell_t(cell) for cell in line_cells if cell_filter(cell)])
                 height += 1
         return cls(width, height, cells)
+
+
+    @classmethod
+    def from_obstacle_plain( cls, lines: list[str]):
+        return cls.from_input( lines, cell_t = lambda b:b==helper.SYM_OBSTACLE )
 
     @classmethod
     def from_generate[DataT](
