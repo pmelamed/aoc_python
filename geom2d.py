@@ -51,6 +51,12 @@ class Coord2D:
     def turn_left(self):
         return Coord2D(self.y, -self.x)
 
+    def flip_x(self):
+        return Coord2D(-self.x, self.y)
+
+    def flip_y(self):
+        return Coord2D(self.x, -self.y)
+
     @classmethod
     def from_coords(cls, x: int, y: int):
         return cls(x, y)
