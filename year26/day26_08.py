@@ -13,70 +13,61 @@ class Data:
         self.seed = lines[ 0 ].split( ": " )[ 1 ]
         self.offset = int( lines[ 1 ].split( ": " )[ 1 ] ) - 1
         self.limit = int( lines[ 2 ].split( ": " )[ 1 ] )
-        pass
+
+
+class StepInfo:
+    pos_from: int
+    pos_to: int
+
+    def __init__( self, pos_from: int, pos_to: int ) -> None:
+        self.pos_from = pos_from
+        self.pos_to = pos_to
 
 
 def task1( data: Data ) -> str:
-    required_length: int = data.offset + data.limit
-    seed = data.seed
-    step = 0
-    while len( seed ) < required_length:
-        seed = transform( seed, step )
-        step += 1
-    return seed[ data.offset:data.offset + data.limit ]
+    return get_code( data.seed, data.offset, data.limit )
 
 
-def task2( data: Data ) -> int:
-    # len( data.seed ) + ( s + 1 ) * s / 2 >= TASK2_OFFSET_BIAS + data.offset + data.limit
-    # s^2 + s - ( TASK2_OFFSET_BIAS + data.offset + data.limit - len( data.seed ) ) * 2 >= 0
-    # a = 1 ; b = 1 ; c = - ( TASK2_OFFSET_BIAS + data.offset + data.limit - len( data.seed ) ) * 2
-    # D = b^2 - 4ac = 1 + 8 * ( TASK2_OFFSET_BIAS + data.offset + data.limit - len( data.seed ) )
-    # x1,2 = (-b +- SQRT(D))/2
-    # x = (-1 + sqrt(D)) / 2
-    # d = 1 + 8 * (TASK2_OFFSET_BIAS + data.offset + data.limit - len( data.seed ))
-    # x = (-1 + math.sqrt( d )) / 2
-    # print( f"Number of step = {x}" )
-    step_start = len( data.seed )
-    steps = [ ]
-    step = 0
-    while step_start < TASK2_OFFSET_BIAS + data.offset + data.limit:
-        steps.append( (step, step_start, step + 1) )
-        step += 1
-        step_start += step
-
-    return len( steps )
+def task2( data: Data ) -> str:
+    return get_code( data.seed, TASK2_OFFSET_BIAS + data.offset, data.limit )
 
 
 def get_code( seed: str, offset: int, limit: int ) -> str:
     step_start = len( seed )
-    steps = [ ]
+    steps: list[ StepInfo ] = [ ]
     step = 0
     while step_start < offset + limit:
-        steps.append( (step, step_start, step + 1) )
+        steps.append( StepInfo( step, step_start ) )
         step += 1
         step_start += step
-    return "".join( get_symbol( pos, steps ) for pos in range( offset, offset + limit ) )
+    return "".join( get_symbol( pos, seed, steps ) for pos in range( offset, offset + limit ) )
 
 
-def get_symbol( pos: int, steps: list[ tuple[ int, int ] ] ) -> str:
-    return ""
+def get_symbol( pos: int, seed: str, steps: list[ StepInfo ] ) -> str:
+    step = None
+    while pos >= len( seed ):
+        pos, step = get_symbol_origin( pos, step, steps )
+    return seed[ pos ]
 
 
-def transform( seed: str, step: int ) -> str:
-    return seed + seed[ step: step + step + 1 ][ ::-1 ]
-
-
-def get_symbol_origin( symbol_pos: int, symbol_step: int ) -> tuple[ int, int ]:
-    return (0, 0)
+def get_symbol_origin( symbol_pos: int, symbol_step: int | None, steps: list[ StepInfo ] ) -> tuple[ int, int ]:
+    if symbol_step is None:
+        symbol_step = len( steps ) - 1
+    while symbol_pos < steps[ symbol_step ].pos_to:
+        symbol_step -= 1
+    target_offset = symbol_pos - steps[ symbol_step ].pos_to
+    step_length = symbol_step + 1
+    source_offset = step_length - target_offset - 1
+    return steps[ symbol_step ].pos_from + source_offset, symbol_step
 
 
 def main():
     test_data = read_file( '../data/samples/year26/day26_08.sample' )
     input_data = read_file( '../data/input/year26/day26_08.in' )
-    # exec_task( Data, task1, test_data, "dceacbed" )
-    # exec_task( Data, task1, input_data, None )
-    exec_task( Data, task2, test_data, None )
-    exec_task( Data, task2, input_data, None )
+    exec_task( Data, task1, test_data, "dceacbed" )
+    exec_task( Data, task1, input_data, "pdtcsgcmgdtcmwpd" )
+    exec_task( Data, task2, test_data, "edebcaac" )
+    exec_task( Data, task2, input_data, "wpdtmcsgwpddgmwp" )
 
 
 if __name__ == '__main__':
