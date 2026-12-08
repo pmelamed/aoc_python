@@ -86,7 +86,7 @@ def main():
     exec_task( Data, task1, test_data, "10185,13797" )
     exec_task( Data, task1, input_data, "14770,18422" )
     # exec_task( Data, task2, test_data, None )
-    exec_task( Data, task2, input_data, None )
+    # exec_task( Data, task2, input_data, None )
 
 
 if __name__ == '__main__':
