@@ -9,7 +9,20 @@ type Coord = tuple[ int, int ]
 type Direction = tuple[ int, int ]
 type Rect = tuple[ int, int, int, int ]
 
+CROSS_DIRS_IDX_UP = 0
+CROSS_DIRS_MASK_UP = 1 << CROSS_DIRS_IDX_UP
+CROSS_DIRS_IDX_RIGHT = 1
+CROSS_DIRS_MASK_RIGHT = 1 << CROSS_DIRS_IDX_RIGHT
+CROSS_DIRS_IDX_DOWN = 2
+CROSS_DIRS_MASK_DOWN = 1 << CROSS_DIRS_IDX_DOWN
+CROSS_DIRS_IDX_LEFT = 3
+CROSS_DIRS_MASK_LEFT = 1 << CROSS_DIRS_IDX_LEFT
+CROSS_DIRS_MASK_ALL = 0b1111
+
 CROSS_DIRS = ((0, -1), (1, 0), (0, 1), (-1, 0))
+CROSS_DIRS_MASKS = (CROSS_DIRS_MASK_UP, CROSS_DIRS_MASK_RIGHT, CROSS_DIRS_MASK_LEFT, CROSS_DIRS_MASK_DOWN)
+CROSS_DIRS_OPPOSITE = (CROSS_DIRS_IDX_DOWN, CROSS_DIRS_IDX_LEFT, CROSS_DIRS_IDX_UP, CROSS_DIRS_IDX_RIGHT)
+
 X_DIRS = ((1, -1), (1, 1), (-1, 1), (-1, -1))
 STAR_DIRS = ((0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1))
 
@@ -53,8 +66,8 @@ class Field[ DataT ]:
         return 0 <= pt[ 0 ] < self.width and 0 <= pt[ 1 ] < self.height
 
     def filter(
-            self,
-            filter_fn: Callable[ [ int, int, DataT, Any ], bool ]
+        self,
+        filter_fn: Callable[ [ int, int, DataT, Any ], bool ]
     ) -> Iterable[ tuple[ int, int, DataT ] ]:
         return FieldFilterIterator( self, filter_fn )
 
@@ -66,9 +79,9 @@ class Field[ DataT ]:
         return None
 
     def dump(
-            self,
-            cell_str_f: Callable[ [ int, int, DataT ], str ] = lambda x, y, cell: str( cell ),
-            delim: str = " "
+        self,
+        cell_str_f: Callable[ [ int, int, DataT ], str ] = lambda x, y, cell: str( cell ),
+        delim: str = " "
     ) -> str:
         strs = [ [ cell_str_f( x, y, self.cells[ y ][ x ] ) for x in range( self.width ) ]
                  for y in range( self.height ) ]
@@ -83,9 +96,9 @@ class FieldFilterIterator[ DataT ]:
     filter_fn: Callable[ [ int, int, DataT, Field[ DataT ] ], bool ]
 
     def __init__(
-            self,
-            field: Field[ DataT ],
-            filter_fn: Callable[ [ int, int, DataT, Field[ DataT ] ], bool ]
+        self,
+        field: Field[ DataT ],
+        filter_fn: Callable[ [ int, int, DataT, Field[ DataT ] ], bool ]
     ):
         self.field = field
         self.filter_fn = filter_fn
@@ -109,13 +122,13 @@ class FieldFilterIterator[ DataT ]:
 
 
 def field_from_input[ DataT, RawCellT ](
-        lines: Iterable[ str ],
-        /, *,
-        line_filter: Callable[ [ str ], bool ] = lambda s: True,
-        line_t: Callable[ [ str ], list[ RawCellT ] ] =
-        lambda s: [ c for c in bytes( s, "UTF-8" ) ],
-        cell_filter: Callable[ [ RawCellT ], bool ] = lambda s: True,
-        cell_t: Callable[ [ RawCellT ], DataT ] = lambda a: a
+    lines: Iterable[ str ],
+    /, *,
+    line_filter: Callable[ [ str ], bool ] = lambda s: True,
+    line_t: Callable[ [ str ], list[ RawCellT ] ] =
+    lambda s: [ c for c in bytes( s, "UTF-8" ) ],
+    cell_filter: Callable[ [ RawCellT ], bool ] = lambda s: True,
+    cell_t: Callable[ [ RawCellT ], DataT ] = lambda a: a
 ) -> Field[ DataT ]:
     height = 0
     width = 0
@@ -150,9 +163,9 @@ def field_digit_cell_t() -> Callable[ [ int ], int ]:
 
 
 def task_check[ DataT, ResultT: str | int ](
-        func: Callable[ [ DataT ], ResultT ] | None,
-        data: DataT,
-        sample: ResultT
+    func: Callable[ [ DataT ], ResultT ] | None,
+    data: DataT,
+    sample: ResultT
 ):
     start = now_utc()
     result = func( data )
@@ -197,12 +210,12 @@ def log( msg: str, end: str = "\n", lvl: int = 10 ) -> None:
 
 
 def exec_tasks[ DataT, ResultT1: str | int, ResultT2: str | int ](
-        prepare_fn: Callable[ [ list[ str ] ], DataT ] | None,
-        task1_fn: Callable[ [ DataT ], ResultT1 ],
-        task2_fn: Callable[ [ DataT ], ResultT2 ],
-        data: list[ str ] | DataT,
-        check_value1: ResultT1 | None,
-        check_value2: ResultT2 | None
+    prepare_fn: Callable[ [ list[ str ] ], DataT ] | None,
+    task1_fn: Callable[ [ DataT ], ResultT1 ],
+    task2_fn: Callable[ [ DataT ], ResultT2 ],
+    data: list[ str ] | DataT,
+    check_value1: ResultT1 | None,
+    check_value2: ResultT2 | None
 ):
     if prepare_fn is not None:
         data = prepare_fn( data )
@@ -211,10 +224,10 @@ def exec_tasks[ DataT, ResultT1: str | int, ResultT2: str | int ](
 
 
 def exec_task[ DataT, ResultT: str | int ](
-        prepare_fn: Callable[ [ list[ str ] ], DataT ] | None,
-        task_fn: Callable[ [ DataT ], ResultT ],
-        data: list[ str ] | DataT,
-        check_value: ResultT | None
+    prepare_fn: Callable[ [ list[ str ] ], DataT ] | None,
+    task_fn: Callable[ [ DataT ], ResultT ],
+    data: list[ str ] | DataT,
+    check_value: ResultT | None
 ):
     if prepare_fn is not None:
         data = prepare_fn( data )
@@ -283,19 +296,19 @@ def first_line( lines: list[ str ] ) -> str:
 
 
 def create_nd_array[ DataT ](
-        dims: tuple[ int, ... ],
-        /,
-        *,
-        gen_fn: Optional[ Callable[ [ list[ int ] ], DataT | None ] ] = None,
-        value: Optional[ DataT ] = None
+    dims: tuple[ int, ... ],
+    /,
+    *,
+    gen_fn: Optional[ Callable[ [ list[ int ] ], DataT | None ] ] = None,
+    value: Optional[ DataT ] = None
 ):
     return create_sub_array( dims, [ ], gen_fn if gen_fn is not None else lambda _: value )
 
 
 def create_sub_array[ DataT ](
-        dims: tuple[ int, ... ],
-        coords: list[ int ],
-        gen_fn: Callable[ [ list[ int ] ], DataT | None ]
+    dims: tuple[ int, ... ],
+    coords: list[ int ],
+    gen_fn: Callable[ [ list[ int ] ], DataT | None ]
 ):
     if len( coords ) == len( dims ):
         return gen_fn( coords )
